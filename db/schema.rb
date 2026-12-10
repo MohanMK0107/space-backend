@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_114414) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_164442) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_114414) do
 
   create_table "conversations", force: :cascade do |t|
     t.string "type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "email_verifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.boolean "verified", default: false
+    t.string "otp_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "verified_at"
+    t.integer "attempts", default: 0
+    t.datetime "last_sent_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
@@ -75,8 +87,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_114414) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "refresh_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_refresh_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_refresh_tokens_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
-    t.string "user_name", null: false
+    t.string "user_name"
     t.string "first_name", null: false
     t.string "last_name", null: false
     t.string "email", null: false
